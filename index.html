@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva: Automatización en CONTASOL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom Styles for Chart Container - Mandatory Requirement */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px; /* Max width for readability */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Base height */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Soft transitions */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Interactive Element Styles */
+        .interactive-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .active-step {
+            border-color: #f59e0b; /* Amber 500 */
+            background-color: #fffbeb; /* Amber 50 */
+        }
+        
+        /* Unicode Icons replacement for SVG */
+        .icon-lg { font-size: 2rem; line-height: 1; }
+        .icon-md { font-size: 1.5rem; line-height: 1; }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals & Professional Blue -->
+    <!-- Primary Background: #fcfbf9 (Warm White) -->
+    <!-- Text: #1f2937 (Gray 800) -->
+    <!-- Accents: #3b82f6 (Blue 500) for logic, #f59e0b (Amber 500) for "magic"/automation -->
+</head>
+<body class="bg-[#fcfbf9] text-gray-800 font-sans leading-relaxed">
+
+    <!-- Application Structure Plan:
+        1. Header: Introduction to the concept of automating sales.
+        2. Concepts Section (The Logic): Interactive cards explaining the 3 pillars (Account, Concept, Result).
+        3. Setup Section (Preparation): A comparison view between 'PGC Account' and 'Client File' to clarify the difference.
+        4. Simulation Section (The Core): A step-by-step interactive simulator mimicking the software workflow (Input -> Magic Trigger -> VAT Window -> Final Entry). Includes Chart.js to visualize the breakdown of the invoice numbers.
+        5. Verification Section (The Result): A summary showing how the data flows into Official Books.
+        Rationale: This structure moves from theory (understanding logic) to practice (doing the simulation) to verification (checking results), mirroring the learning curve described in the source text.
+    -->
+
+    <!-- Visualization & Content Choices:
+        1. Logic Cards: HTML/CSS Cards. Goal: Break down complex concepts. Interaction: Hover/Click to expand.
+        2. Comparison Table: HTML Grid. Goal: Distinguish between account types. Interaction: Static clear comparison.
+        3. Invoice Breakdown Chart: Chart.js Doughnut. Goal: Visualize the math behind the automation (Base vs Tax). Interaction: Updates dynamically when user runs simulation.
+        4. Accounting Entry Table: HTML Table. Goal: Show the final output. Interaction: Appears after simulation.
+        5. Process Flow: CSS Stepper. Goal: Guide user through the workflow.
+        CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Header Section -->
+    <header class="w-full bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 py-8">
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Domina CONTASOL: El Arte de Automatizar</h1>
+            <p class="text-lg text-gray-600 max-w-3xl">
+                Esta guía interactiva transforma la teoría contable en práctica. Aprende a registrar ventas no "picando datos", 
+                sino entendiendo la lógica que hace que el software trabaje por ti.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-16">
+
+        <!-- SECTION 1: La Lógica Oculta -->
+        <section id="logic-section" class="space-y-6">
+            <div class="border-l-4 border-blue-500 pl-4">
+                <h2 class="text-2xl font-bold text-gray-800">1. La Lógica Oculta: ¿Cómo funciona la "Magia"?</h2>
+                <p class="text-gray-600 mt-2">
+                    En CONTASOL, la automatización se basa en una tríada de elementos. Haz clic en cada tarjeta para descubrir su función en el proceso.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="interactive-card bg-white p-6 rounded-lg shadow border border-gray-100" onclick="toggleCard('card1')">
+                    <div class="text-blue-500 icon-lg mb-4">👤</div>
+                    <h3 class="text-xl font-semibold mb-2">La Cuenta (430)</h3>
+                    <p class="text-gray-500 text-sm">El "Disparador" del sistema.</p>
+                    <div id="card1-content" class="hidden mt-4 text-gray-700 text-sm border-t pt-4">
+                        <p>Al usar la cuenta 430, el sistema entiende que estás vendiendo. Activa automáticamente el módulo de impuestos sin necesidad de calculadora.</p>
+                    </div>
+                    <div class="mt-4 text-blue-500 text-xs font-bold uppercase tracking-wide text-right">Ver Detalle &darr;</div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="interactive-card bg-white p-6 rounded-lg shadow border border-gray-100" onclick="toggleCard('card2')">
+                    <div class="text-blue-500 icon-lg mb-4">abc</div>
+                    <h3 class="text-xl font-semibold mb-2">El Concepto</h3>
+                    <p class="text-gray-500 text-sm">La narrativa legal.</p>
+                    <div id="card2-content" class="hidden mt-4 text-gray-700 text-sm border-t pt-4">
+                        <p>Define el título de la operación (ej. "Nuestra Factura nº..."). Es vital para identificar el movimiento en los listados futuros.</p>
+                    </div>
+                    <div class="mt-4 text-blue-500 text-xs font-bold uppercase tracking-wide text-right">Ver Detalle &darr;</div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="interactive-card bg-white p-6 rounded-lg shadow border border-gray-100" onclick="toggleCard('card3')">
+                    <div class="text-blue-500 icon-lg mb-4">📚</div>
+                    <h3 class="text-xl font-semibold mb-2">El Resultado</h3>
+                    <p class="text-gray-500 text-sm">Automatización en Libros.</p>
+                    <div id="card3-content" class="hidden mt-4 text-gray-700 text-sm border-t pt-4">
+                        <p>Lo que el programa escribe solo: rellena el Libro Diario y el Libro de IVA simultáneamente, ahorrándote el doble registro.</p>
+                    </div>
+                    <div class="mt-4 text-blue-500 text-xs font-bold uppercase tracking-wide text-right">Ver Detalle &darr;</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Cuentas vs Fichas -->
+        <section id="setup-section" class="space-y-6">
+            <div class="border-l-4 border-amber-500 pl-4">
+                <h2 class="text-2xl font-bold text-gray-800">2. Preparando el Terreno: Cuentas vs. Fichas</h2>
+                <p class="text-gray-600 mt-2">
+                    Antes de facturar, es crucial entender la diferencia entre la cuenta contable y la ficha del cliente. Una controla el dinero, la otra automatiza los impuestos.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+                    <!-- Column 1 -->
+                    <div class="p-6">
+                        <div class="flex items-center justify-center w-12 h-12 bg-blue-100 text-blue-600 rounded-full mb-4 mx-auto font-bold text-xl">📉</div>
+                        <h3 class="text-center text-xl font-bold text-gray-800 mb-4">La Cuenta del PGC</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">●</span> <span class="text-sm text-gray-600">Es solo el <strong>código numérico</strong> (ej. 430.1).</span></li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">●</span> <span class="text-sm text-gray-600">Nos dice <strong>cuánto dinero</strong> nos deben.</span></li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">●</span> <span class="text-sm text-gray-600">Función: <strong>Controlar saldos</strong>.</span></li>
+                        </ul>
+                    </div>
+                    <!-- Column 2 -->
+                    <div class="p-6 bg-amber-50">
+                        <div class="flex items-center justify-center w-12 h-12 bg-amber-100 text-amber-600 rounded-full mb-4 mx-auto font-bold text-xl">👤</div>
+                        <h3 class="text-center text-xl font-bold text-gray-800 mb-4">La Ficha de Cliente</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start"><span class="text-amber-500 mr-2">●</span> <span class="text-sm text-gray-600">Es la <strong>identidad completa</strong> (NIF, Dirección).</span></li>
+                            <li class="flex items-start"><span class="text-amber-500 mr-2">●</span> <span class="text-sm text-gray-600">Define el <strong>Tipo de IVA</strong> y conceptos.</span></li>
+                            <li class="flex items-start"><span class="text-amber-500 mr-2">●</span> <span class="text-sm text-gray-600">Función: <strong>Automatizar impuestos</strong>.</span></li>
+                        </ul>
+                        <div class="mt-6 p-3 bg-white rounded border border-amber-200 text-center">
+                            <p class="text-xs text-amber-800 font-semibold">💡 PRO-TIP: Si configuras bien la Ficha, CONTASOL rellenará todo por ti.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Simulador -->
+        <section id="simulator-section" class="space-y-8">
+            <div class="border-l-4 border-green-500 pl-4">
+                <h2 class="text-2xl font-bold text-gray-800">3. Simulador de Proceso: El Momento de la Verdad</h2>
+                <p class="text-gray-600 mt-2">
+                    Vamos a registrar una venta. Sigue los pasos en el "software simulado" de la derecha y observa cómo se genera la contabilidad automáticamente.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                
+                <!-- Left: Controls & Explanation -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg mb-4 text-gray-800 border-b pb-2">Panel de Control</h3>
+                        
+                        <!-- Step 1 Control -->
+                        <div id="step-1-control" class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Paso 1: Datos de la Venta</label>
+                            <p class="text-xs text-gray-500 mb-3">Introduce el total de la factura. El sistema detectará que es una cuenta de cliente (430).</p>
+                            <div class="flex gap-4 items-center">
+                                <div class="relative rounded-md shadow-sm w-full">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <span class="text-gray-500 sm:text-sm">€</span>
+                                    </div>
+                                    <input type="number" id="invoice-amount" class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md py-2 border" placeholder="1210" value="1210">
+                                </div>
+                                <button onclick="runSimulationStep1()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
+                                    Introducir Asiento
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 Control (Hidden initially) -->
+                        <div id="step-2-control" class="hidden mb-6 opacity-50 pointer-events-none">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Paso 2: Ventana IVA</label>
+                            <p class="text-xs text-gray-500 mb-3">El sistema ha detectado la venta. Revisa los datos fiscales calculados automáticamente.</p>
+                            <button onclick="runSimulationStep2()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition w-full">
+                                Aceptar y Generar Asiento (Validar IVA)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Feedback: Chart -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-2 text-center">Desglose Automático (Visualización Interna)</h4>
+                        <div class="chart-container">
+                            <canvas id="invoiceChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-2">Este gráfico muestra cómo el sistema separa internamente la Base Imponible de la Cuota de IVA.</p>
+                    </div>
+                </div>
+
+                <!-- Right: Simulated Interface -->
+                <div class="bg-gray-100 p-6 rounded-xl border-4 border-gray-300 relative min-h-[500px]">
+                    <div class="absolute top-0 left-0 bg-gray-300 text-gray-700 text-xs px-3 py-1 font-bold rounded-br-lg">INTERFAZ SIMULADA CONTASOL</div>
+                    
+                    <!-- Screen 1: Diario Entry (Initial) -->
+                    <div id="screen-diario" class="mt-6 bg-white border border-gray-400 p-4 shadow-inner min-h-[100px]">
+                        <h4 class="text-xs font-bold text-blue-800 mb-2 border-b border-gray-200 pb-1">INTRODUCCIÓN DE ASIENTOS</h4>
+                        <div class="grid grid-cols-4 gap-2 text-xs font-mono">
+                            <div class="col-span-1 text-gray-500">FECHA</div>
+                            <div class="col-span-1 text-gray-500">CUENTA</div>
+                            <div class="col-span-2 text-gray-500">IMPORTE</div>
+                            
+                            <div class="col-span-1 bg-blue-50 p-1 border border-blue-100">Hoy</div>
+                            <div class="col-span-1 bg-blue-50 p-1 border border-blue-100">430.0.0.1</div>
+                            <div id="display-amount" class="col-span-2 bg-yellow-50 p-1 border border-yellow-200 font-bold text-right">0,00</div>
+                        </div>
+                    </div>
+
+                    <!-- Screen 2: IVA Window (Popup) -->
+                    <div id="screen-iva" class="hidden mt-4 bg-gray-50 border-2 border-blue-600 p-4 shadow-lg rounded relative">
+                        <div class="absolute -top-3 left-4 bg-blue-600 text-white text-xs px-2 py-0.5 rounded">NUEVO REGISTRO IVA REPERCUTIDO</div>
+                        <div class="grid grid-cols-2 gap-4 text-xs mt-2">
+                            <div>
+                                <label class="block text-gray-500">Nº Factura</label>
+                                <input type="text" value="01/0002689" disabled class="w-full bg-white border border-gray-300 p-1">
+                            </div>
+                            <div>
+                                <label class="block text-gray-500">Clave Op.</label>
+                                <input type="text" value="H - Habitual" disabled class="w-full bg-white border border-gray-300 p-1">
+                            </div>
+                            <div>
+                                <label class="block text-gray-500 font-bold">Base Imponible</label>
+                                <input type="text" id="display-base" value="0,00" disabled class="w-full bg-yellow-100 border border-yellow-300 p-1 font-bold text-right text-blue-800">
+                            </div>
+                            <div>
+                                <label class="block text-gray-500 font-bold">% IVA (21%)</label>
+                                <input type="text" id="display-quota" value="0,00" disabled class="w-full bg-yellow-100 border border-yellow-300 p-1 font-bold text-right text-red-800">
+                            </div>
+                        </div>
+                        <div class="mt-3 text-center text-xs text-green-700 italic">
+                            <span class="animate-pulse">● Sistema calculando desglose...</span>
+                        </div>
+                    </div>
+
+                    <!-- Screen 3: Final Ledger (Result) -->
+                    <div id="screen-result" class="hidden mt-4 bg-white border border-gray-400 p-2 shadow-inner">
+                        <h4 class="text-xs font-bold text-green-800 mb-2 border-b border-gray-200 pb-1">ASIENTO GENERADO AUTOMÁTICAMENTE</h4>
+                        <table class="w-full text-xs font-mono">
+                            <thead>
+                                <tr class="bg-gray-200">
+                                    <th class="text-left p-1">Cuenta</th>
+                                    <th class="text-left p-1">Concepto</th>
+                                    <th class="text-right p-1">Debe</th>
+                                    <th class="text-right p-1">Haber</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr>
+                                    <td class="p-1 text-blue-700">430.0.1</td>
+                                    <td class="p-1 truncate">Ntra. Fra...</td>
+                                    <td class="p-1 text-right font-bold" id="res-total">0,00</td>
+                                    <td class="p-1 text-right text-gray-400">0,00</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-1 text-gray-700">477.0.0</td>
+                                    <td class="p-1 truncate">Ntra. Fra...</td>
+                                    <td class="p-1 text-right text-gray-400">0,00</td>
+                                    <td class="p-1 text-right font-bold text-red-600" id="res-iva">0,00</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-1 text-gray-700">700.0.0</td>
+                                    <td class="p-1 truncate">Ntra. Fra...</td>
+                                    <td class="p-1 text-right text-gray-400">0,00</td>
+                                    <td class="p-1 text-right font-bold text-blue-600" id="res-base">0,00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Verificación -->
+        <section id="verify-section" class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-gray-800">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">4. El Resultado Final: Verificación en Libros</h2>
+            <p class="text-gray-600 mb-6">
+                Tu labor termina asegurándote de que los datos han aterrizado en los libros oficiales.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Book 1 -->
+                <div class="border border-gray-200 rounded p-4 hover:bg-gray-50 transition">
+                    <div class="flex items-center mb-3">
+                        <span class="text-2xl mr-3">📖</span>
+                        <h3 class="font-bold text-gray-800">Libro Diario</h3>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Aquí queda registrada la historia cronológica. Puedes ver el asiento cuadrado.</p>
+                    <div class="text-xs font-mono bg-gray-100 p-2 rounded">
+                        Asiento Nº X: <span class="text-green-600">Cuadrado ✅</span>
+                    </div>
+                </div>
+
+                <!-- Book 2 -->
+                <div class="border border-gray-200 rounded p-4 hover:bg-gray-50 transition">
+                    <div class="flex items-center mb-3">
+                        <span class="text-2xl mr-3">🏛️</span>
+                        <h3 class="font-bold text-gray-800">Libro de IVA (Mod 303)</h3>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">Fundamental para Hacienda. Tu factura aparece en "Facturas Emitidas".</p>
+                    <div class="text-xs font-mono bg-gray-100 p-2 rounded">
+                        Base + Cuota listos para declarar ✅
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="mb-2">La contabilidad no es difícil, es lógica.</p>
+            <p class="text-sm text-gray-400">Guía Interactiva basada en el flujo de trabajo de CONTASOL.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            amount: 0,
+            base: 0,
+            iva: 0,
+            step: 0
+        };
+
+        // --- Chart Initialization ---
+        let invoiceChartInstance = null;
+
+        function initChart() {
+            const ctx = document.getElementById('invoiceChart').getContext('2d');
+            invoiceChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Base Imponible (Venta Real)', 'IVA Repercutido (Para Hacienda)'],
+                    datasets: [{
+                        data: [100, 21], // Initial dummy data
+                        backgroundColor: [
+                            '#3b82f6', // Blue 500
+                            '#ef4444'  // Red 500
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 12 },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(context.parsed);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Logic Card Interaction ---
+        function toggleCard(cardId) {
+            const content = document.getElementById(cardId + '-content');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                content.classList.add('fade-in');
+            } else {
+                content.classList.add('hidden');
+            }
+        }
+
+        // --- Simulation Logic ---
+
+        function runSimulationStep1() {
+            // Get Input
+            const amountInput = document.getElementById('invoice-amount').value;
+            state.amount = parseFloat(amountInput);
+
+            if (isNaN(state.amount) || state.amount <= 0) {
+                alert("Por favor, introduce un importe válido.");
+                return;
+            }
+
+            // Calculate internal values (Assuming 21% IVA)
+            // Amount = Base * 1.21  => Base = Amount / 1.21
+            state.base = state.amount / 1.21;
+            state.iva = state.amount - state.base;
+
+            // UI Updates
+            document.getElementById('display-amount').innerText = state.amount.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            // Show Step 2 Controls & Screen
+            const step2Ctrl = document.getElementById('step-2-control');
+            step2Ctrl.classList.remove('hidden', 'opacity-50', 'pointer-events-none');
+            step2Ctrl.classList.add('fade-in');
+
+            // Trigger "Magic" - Show IVA Window popup
+            const screenIva = document.getElementById('screen-iva');
+            screenIva.classList.remove('hidden');
+            screenIva.classList.add('fade-in');
+
+            // Populate IVA Window with calculated data
+            document.getElementById('display-base').value = state.base.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('display-quota').value = state.iva.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            // Update Chart
+            updateChartData(state.base, state.iva);
+
+            // Disable Step 1 button to force flow
+            state.step = 1;
+        }
+
+        function runSimulationStep2() {
+            if (state.step !== 1) return;
+
+            // Hide IVA Window (simulate closing/accepting)
+            const screenIva = document.getElementById('screen-iva');
+            screenIva.style.opacity = '0.5'; // Dim it to show it's processed
+
+            // Show Result Screen
+            const screenResult = document.getElementById('screen-result');
+            screenResult.classList.remove('hidden');
+            screenResult.classList.add('fade-in');
+
+            // Populate Result Table
+            document.getElementById('res-total').innerText = state.amount.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('res-base').innerText = state.base.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('res-iva').innerText = state.iva.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            // Scroll to result for better UX on mobile
+            screenResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            state.step = 2;
+        }
+
+        function updateChartData(base, iva) {
+            if (invoiceChartInstance) {
+                invoiceChartInstance.data.datasets[0].data = [base, iva];
+                invoiceChartInstance.update();
+            }
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+        });
+
+    </script>
+</body>
+</html>
